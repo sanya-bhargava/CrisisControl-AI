@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with configuration and cognitive load tracking",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique user ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the user"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "cognitiveLoadScore": {
+          "type": "integer",
+          "description": "Computed cognitive load score of the user"
+        },
+        "shieldsUpUntil": {
+          "type": "string",
+          "description": "ISO timestamp indicating when shields up ends"
+        },
+        "accountStatus": {
+          "type": "string",
+          "description": "Subscription or priority account tier status"
+        }
+      },
+      "required": ["uid", "cognitiveLoadScore"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A scheduled or triaged crisis control task",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Task identifier"
+        },
+        "title": {
+          "type": "string",
+          "description": "Task title"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "Task priority level"
+        },
+        "priorityWeight": {
+          "type": "number",
+          "description": "Numeric priority weighting score"
+        },
+        "rawContext": {
+          "type": "string",
+          "description": "Contextual description"
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "ISO or formatted due date"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of event/task"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed"],
+          "description": "Task status"
+        },
+        "scheduledStart": {
+          "type": "string",
+          "description": "ISO start timestamp"
+        },
+        "scheduledEnd": {
+          "type": "string",
+          "description": "ISO end timestamp"
+        },
+        "taskCategory": {
+          "type": "string",
+          "enum": ["HOMEWORK_SUBMISSION", "ACADEMIC_EXAM", "DEFAULT"],
+          "description": "The category classification of the task"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["id", "title", "priority", "type"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Top level user profiles"
+    },
+    "users/{userId}/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Sub-collection of user tasks"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // User Profile Validation
+    function isValidUserProfile(data) {
+      return (!data.keys().contains('uid') || (data.uid is string && data.uid.size() <= 128))
+        && (!data.keys().contains('cognitiveLoadScore') || data.cognitiveLoadScore is int)
+        && (!data.keys().contains('name') || (data.name is string && data.name.size() <= 200))
+        && (!data.keys().contains('email') || (data.email is string && data.email.size() <= 200))
+        && (!data.keys().contains('shieldsUpUntil') || (data.shieldsUpUntil is string && data.shieldsUpUntil.size() <= 100))
+        && (!data.keys().contains('accountStatus') || (data.accountStatus is string && data.accountStatus.size() <= 100));
+    }
+
+    // Task Validation
+    function isValidTask(data) {
+      return data.id is string
+        && data.id.size() <= 128
+        && data.title is string
+        && data.title.size() <= 500
+        && data.priority is string
+        && (data.priority == 'high' || data.priority == 'medium' || data.priority == 'low')
+        && data.type is string
+        && data.type.size() <= 100
+        && (!data.keys().contains('priorityWeight') || data.priorityWeight is number)
+        && (!data.keys().contains('rawContext') || (data.rawContext is string && data.rawContext.size() <= 5000))
+        && (!data.keys().contains('dueDate') || (data.dueDate is string && data.dueDate.size() <= 100))
+        && (!data.keys().contains('status') || (data.status is string && (data.status == 'pending' || data.status == 'completed')))
+        && (!data.keys().contains('scheduledStart') || (data.scheduledStart is string && data.scheduledStart.size() <= 100))
+        && (!data.keys().contains('scheduledEnd') || (data.scheduledEnd is string && data.scheduledEnd.size() <= 100))
+        && (!data.keys().contains('taskCategory') || (data.taskCategory is string && (data.taskCategory == 'HOMEWORK_SUBMISSION' || data.taskCategory == 'ACADEMIC_EXAM' || data.taskCategory == 'DEFAULT')))
+        && (!data.keys().contains('createdAt') || (data.createdAt is string && data.createdAt.size() <= 100))
+        && (!data.keys().contains('shadow') || data.shadow is map);
+    }
+
+    match /users/{userId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidUserProfile(incoming());
+      
+      match /tasks/{taskId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(taskId) && incoming().id == taskId && isValidTask(incoming());
+      }
+    }
+  }
+}

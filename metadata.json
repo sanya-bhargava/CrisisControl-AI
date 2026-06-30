@@ -1,0 +1,10 @@
+{
+  "name": "CrisisControl AI",
+  "description": "An ambient, intelligent crisis management workspace. Calm your sensory overload by securely dumping tasks, automatically rescheduling calendar conflicts via Gemini, and orchestrating recovery actions.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
